@@ -6,6 +6,9 @@ export PATH := $(TOOLS_BIN_DIR):$(PATH)
 
 GOLANGCILINTER_BINARY=$(TOOLS_BIN_DIR)/golangci-lint
 MDOX_BINARY=$(TOOLS_BIN_DIR)/mdox
+# mdox is installed outside scripts/go.mod: v0.9.0 needs gobwas/glob v0.x,
+# which conflicts with golangci-lint.
+MDOX_VERSION ?= v0.9.0
 GOJSONTOYAML_BINARY ?= $(TOOLS_BIN_DIR)/gojsontoyaml
 JSONNET_BINARY ?= $(TOOLS_BIN_DIR)/jsonnet
 JSONNETFMT_BINARY ?= $(TOOLS_BIN_DIR)/jsonnetfmt
@@ -13,7 +16,7 @@ JSONNETLINT_BINARY ?= $(TOOLS_BIN_DIR)/jsonnet-lint
 
 MDOX_VALIDATE_CONFIG?=.mdox.validate.yaml
 
-TOOLING=$(MDOX_BINARY) $(GOLANGCILINTER_BINARY) $(GOJSONTOYAML_BINARY) $(JSONNET_BINARY) $(JSONNETFMT_BINARY) $(JSONNETLINT_BINARY)
+TOOLING=$(GOLANGCILINTER_BINARY) $(GOJSONTOYAML_BINARY) $(JSONNET_BINARY) $(JSONNETFMT_BINARY) $(JSONNETLINT_BINARY)
 
 MD_FILES_TO_FORMAT=$(shell ls *.md)
 
@@ -194,3 +197,6 @@ $(TOOLS_BIN_DIR):
 $(TOOLING): $(TOOLS_BIN_DIR)
 	@echo Installing tools from scripts/tools.go
 	@cat scripts/tools.go | grep _ | awk -F'"' '{print $$2}' | GOBIN=$(TOOLS_BIN_DIR) xargs -tI % go install -mod=readonly -modfile=scripts/go.mod %
+
+$(MDOX_BINARY): $(TOOLS_BIN_DIR)
+	GOBIN=$(TOOLS_BIN_DIR) go install github.com/bwplotka/mdox@$(MDOX_VERSION)
